@@ -2,7 +2,7 @@
 // @name         Frontia Episode Extractor
 // @name:ko      프론티아 에피소드 추출기
 // @namespace    https://github.com/Knotmoon23/frontia-episode-extractor
-// @version      0.1.1
+// @version      0.2.0
 // @description  Export the episode you are editing in Frontia Studio to a single Markdown file.
 // @description:ko 프론티아 스튜디오에서 편집 중인 에피소드를 md 파일 하나로 내려받습니다.
 // @match        https://frontia.ai/*
@@ -27,12 +27,15 @@
     humanMin: 500, humanMax: 1000, // 클릭 사이 쉬는 시간(무작위)
     urlWatchMs: 500,            // 주소 확인 간격
     // 장 → 세부 항목 (설정 창·md 순서). 세부 항목이 없는 장은 빈 배열
+    // 2026-11 스튜디오 개편 뒤 왼쪽 메뉴 순서: 기본 구성 · 미디어 · 프롤로그 · 에피소드 설정 · 고급기능
     sections: [
-      ['world', ['basePrompt', 'endingPrompt']],
+      ['world', []],
       ['character', ['charInfo', 'charImage']],
       ['media', ['bg', 'sit', 'video']],
       ['prologue', []],
+      ['settings', ['ai', 'direction']],
       ['story', ['main', 'mainEnding', 'sub', 'subEnding']],
+      ['eventPrompt', []],
       ['keyword', []],
       ['status', ['pinned', 'playerStatus', 'charStatus']],
       ['protagonist', []],
@@ -44,9 +47,9 @@
   const I18N = {
     ko: {
       ui: { extract: '추출', settings: '설정', cancel: '취소', reading: '{name} 읽는 중… ({i}/{n})', done: '완료', failed: '읽지 못한 칸: {list}', lang: '언어', include: '담을 내용', details: '세부 항목', save: '저장', close: '닫기', title: '에피소드 추출기 설정', cancelled: '취소했습니다', notStudio: '작품 설정 화면에서 실행하세요' },
-      ch: { world: '세계관', character: '캐릭터', media: '미디어', prologue: '프롤로그', story: '스토리 설계', keyword: '키워드북', status: '상태값', protagonist: '주인공' },
-      sub: { basePrompt: '기본 프롬프트', endingPrompt: '엔딩 프롬프트', charInfo: '캐릭터 정보', charImage: '캐릭터 이미지', emotion: '감정', situation: '상황', bg: '배경 에셋', sit: '상황 에셋', video: '비디오', main: '메인 이벤트', mainEnding: '메인 엔딩', sub: '서브 이벤트', subEnding: '서브 엔딩', pinned: '플레이용 상태값', playerStatus: '주인공 상태', charStatus: '캐릭터 상태' },
-      f: { title: '제목', defaultPrologue: '대표 프롤로그', desc: '설명', scene: '연출 씬', sceneGuide: '연출 방향', heroes: '주인공 프로필 선택', choices: '플레이 선택지', heroChoices: '주인공 선택지', mission: '주인공 미션', guide: '진행 가이드', prev: '이전 연결', direction: '디렉터의 연출', auto: '자동 생성', manual: '직접 연출', trigger: '이벤트 트리거', activeAt: '활성 가능한 시점', allSelected: '전체 선택', kwTrigger: '호출 트리거', kwDesc: '키워드 설명', statusType: '유형', number: '숫자', text: '문자', standard: '표준', free: '자유', rule: '출력 규칙', initial: '시작값', unit: '단위', range: '범위', heroName: '주인공 이름', useUserName: '플레이어 이름 사용', gender: '성별', male: '남성', female: '여성', noGender: '선택 안 함', heroIntro: '주인공 소개', heroTraits: '특징' },
+      ch: { world: '세계관', character: '캐릭터', media: '미디어', prologue: '프롤로그', settings: '에피소드 설정', story: '스토리 설계', eventPrompt: '이벤트 프롬프트', keyword: '키워드북', status: '상태값', protagonist: '주인공' },
+      sub: { basePrompt: '기본 프롬프트', charInfo: '캐릭터 정보', charImage: '캐릭터 이미지', emotion: '감정', situation: '상황', bg: '배경 에셋', sit: '상황 에셋', video: '비디오', ai: 'AI 설정', direction: '연출 설정', main: '메인 이벤트', mainEnding: '메인 엔딩', sub: '서브 이벤트', subEnding: '서브 엔딩', promptMap: '이벤트별 프롬프트', pinned: '플레이용 상태값', playerStatus: '주인공 상태', charStatus: '캐릭터 상태' },
+      f: { title: '제목', defaultPrologue: '대표 프롤로그', desc: '설명', scene: '연출 씬', secondScene: '고른 뒤 연출 씬', sceneGuide: '연출 방향', heroes: '주인공 프로필 선택', choices: '플레이 선택지', heroChoices: '주인공 선택지', mission: '주인공 미션', guide: '진행 가이드', playGuide: '플레이 가이드', prev: '이전 연결', direction: '디렉터의 연출', auto: '자동 생성', manual: '직접 연출', trigger: '이벤트 트리거', activeAt: '활성 가능한 시점', allSelected: '전체 선택', kwTrigger: '호출 트리거', kwDesc: '키워드 설명', statusType: '유형', number: '숫자', text: '문자', standard: '표준', free: '자유', rule: '출력 규칙', initial: '시작값', unit: '단위', range: '범위', heroName: '주인공 이름', useUserName: '플레이어 이름 사용', gender: '성별', male: '남성', female: '여성', noGender: '선택 안 함', heroIntro: '주인공 소개', heroTraits: '특징', charIntro: '캐릭터 소개', appear: '등장 방식', on: '켬', off: '끔' },
     },
     // 'zh-Hant','th','id','pt','en','es','ja' — 2단계에서 채운다. 비어 있는 키는 ko로 대신한다.
   };
@@ -81,21 +84,22 @@
 
     push('# ' + esc(D.title));
 
-    if (D.world) {
-      const w = D.world, parts = [];
-      if (!isEmpty(w.basePrompt)) parts.push(() => { push('### ' + s.basePrompt); push(codeBlock(w.basePrompt)); });
-      if ((w.endings || []).some(e => !isEmpty(e.text))) parts.push(() => {
-        push('### ' + s.endingPrompt);
-        for (const e of w.endings) if (!isEmpty(e.text)) { push('#### ' + esc(e.name)); push(codeBlock(e.text)); }
-      });
-      if (parts.length) { push('## ' + T.ch.world); parts.forEach(p => p()); }
+    if (D.world && !isEmpty(D.world.basePrompt)) {
+      push('## ' + T.ch.world);
+      push('### ' + s.basePrompt); push(codeBlock(D.world.basePrompt));
     }
 
     if (D.character) {
       const c = D.character, parts = [];
-      if ((c.info || []).some(x => !isEmpty(x.text))) parts.push(() => {
+      if ((c.info || []).some(x => !isEmpty(x.text) || !isEmpty(x.intro))) parts.push(() => {
         push('### ' + s.charInfo);
-        for (const x of c.info) if (!isEmpty(x.text)) { push('#### ' + esc(x.name)); push(codeBlock(x.text)); }
+        for (const x of c.info) {
+          if (isEmpty(x.text) && isEmpty(x.intro)) continue;
+          push('#### ' + esc(x.name));
+          bullets([(x.appear || []).length ? `- ${f.appear}: ${x.appear.map(esc).join(' · ')}` : '']);
+          if (!isEmpty(x.text)) push(codeBlock(x.text));
+          long(f.charIntro, x.intro);
+        }
       });
       if ((c.emotions || []).length || (c.situations || []).length) parts.push(() => {
         push('### ' + s.charImage);
@@ -121,10 +125,21 @@
         bullets([(p.heroes || []).length ? `- ${f.heroes}: ${p.heroes.map(esc).join(', ')}` : '']);
         long(f.desc, p.desc);
         long(f.scene, p.scene);
+        long(f.secondScene, p.secondScene);
         numbered(f.choices, p.choices);
         long(f.mission, p.mission);
         long(f.guide, p.guide);
+        long(f.playGuide, p.playGuide);
       }
+    }
+
+    if (D.settings) {
+      const parts = [];
+      for (const k of ['ai', 'direction']) {
+        const rows = (D.settings[k] || []).filter(x => !isEmpty(x.value)).map(x => `- ${esc(x.label)}: ${esc(x.value)}`);
+        if (rows.length) parts.push(() => { push('### ' + s[k]); push(rows.join('\n')); });
+      }
+      if (parts.length) { push('## ' + T.ch.settings); parts.forEach(p => p()); }
     }
 
     if (D.story) {
@@ -146,6 +161,14 @@
         if ((st[key] || []).length) parts.push(() => { push('### ' + s[key]); st[key].forEach(e => ev(e, withHero, subKind)); });
       }
       if (parts.length) { push('## ' + T.ch.story); parts.forEach(p => p()); }
+    }
+
+    if (D.eventPrompt) {
+      const ep = D.eventPrompt, parts = [];
+      for (const x of ep.prompts || []) if (!isEmpty(x.text)) parts.push(() => { push('### ' + esc(x.name)); push(codeBlock(x.text)); });
+      const rows = (ep.map || []).filter(x => !isEmpty(x.event)).map(x => `- ${esc(x.event)}: ${esc(x.prompt)}`);
+      if (rows.length) parts.push(() => { push('### ' + s.promptMap); push(rows.join('\n')); });
+      if (parts.length) { push('## ' + T.ch.eventPrompt); parts.forEach(p => p()); }
     }
 
     if ((D.keyword || []).length) {
@@ -237,8 +260,6 @@
     }
     el.click();
   }
-  // 글 편집기(ProseMirror) 칸: innerText는 줄바꿈이 틀어져서 문단별 textContent를 잇는다.
-  const textOfEditor = el => [...el.children].map(p => p.textContent).join('\n');
   // 화면 글자로 눌러야 할 곳 찾기: 글자가 같은 요소 중 가장 안쪽 것의 눌리는 조상
   function byText(root, text, sel) {
     const els = $$(sel || 'a,button,[role=tab],[role=button],li,div,span,p,h1,h2,h3', root).filter(e => visible(e) && txt(e) === text);
@@ -263,75 +284,76 @@
   // #endregion dom
 
   // #region nav
-  // 사이트 언어(화면 글자)의 왼쪽 메뉴 이름. 1단계는 한국어만. 못 찾으면 메뉴 순서(위치)로 찾는다.
-  const SITE_NAMES = {
-    ko: { world: '세계관', character: '캐릭터', media: '미디어', prologue: '프롤로그', story: '스토리 설계', keyword: '키워드북', status: '상태값', protagonist: '주인공' },
+  // 2026-11 스튜디오 개편: 왼쪽 메뉴는 [data-testid=sidebar] 안 버튼(글자 p). 미디어는 접히는 묶음(배경 에셋·상황 에셋·비디오).
+  // 메뉴·칸 이름은 사이트 화면 글자. 지금은 한국어 스튜디오만 지원한다.
+  const SITE = {
+    ko: {
+      menu: { world: '세계관', character: '캐릭터', media: '미디어', bg: '배경 에셋', sit: '상황 에셋', video: '비디오', prologue: '프롤로그', ai: 'AI 설정', direction: '연출 설정', story: '스토리 설계', eventPrompt: '이벤트 프롬프트', keyword: '키워드북', status: '상태값', protagonist: '주인공' },
+      // 스토리 설계 오른쪽 패널(연출 탭)의 칸 이름
+      panel: { '트리거': 'trigger', '연출 씬': 'scene', '연출 방향': 'scene', '선택지': 'choices', '주인공 미션': 'mission', '진행 가이드': 'guide', '다음 이벤트': 'next', '활성 가능한 시점': 'activeAt' },
+      // 노드·패널의 이벤트 종류 글자
+      kind: { '프롤로그': 'prologue', '메인': 'main', '메인 엔딩': 'mainEnding', '서브': 'sub', '서브 엔딩': 'subEnding' },
+    },
   };
-  // 묶음 메뉴를 펼쳐 놓은 상태의 버튼 순서: 세계관·캐릭터·미디어·프롤로그·(에피소드 설정)·스토리 설계·키워드북·상태값·주인공
-  const NAV_POSITION = { world: 0, character: 1, media: 2, prologue: 3, story: 5, keyword: 6, status: 7, protagonist: 8 };
+  const site = () => SITE[siteLang()] || SITE.ko;
 
   const ROUTES = {
-    world: { path: 'general', menu: 'world', ready: () => $('textarea[name=worldPrompt]') },
-    charInfo: { path: 'characters', type: 'info', menu: 'character', tab: 0, ready: () => $('main textarea[name=description]'), emptyOk: true },
-    charImage: { path: 'characters', type: 'image', menu: 'character', tab: 1, ready: () => $('main h3'), emptyOk: true },
-    bg: { path: 'media-assets', type: 'background', menu: 'media', tab: 0, ready: () => mediaReady(), emptyOk: true },
-    sit: { path: 'media-assets', type: 'situation', menu: 'media', tab: 1, ready: () => mediaReady(), emptyOk: true },
-    video: { path: 'media-assets', type: 'video', menu: 'media', tab: 2, ready: () => mediaReady(), emptyOk: true },
-    prologue: { path: 'prologue', menu: 'prologue', ready: () => $('main input[name=name]') || $('main [contenteditable=true]') },
+    world: { path: 'general', menu: 'world', ready: () => $('main textarea[name=worldPrompt]') },
+    charInfo: { path: 'characters', menu: 'character', ready: () => $('[data-testid=character-editor] textarea[name=description]'), emptyOk: true },
+    bg: { path: 'media-assets', type: 'background', menu: 'bg', ready: () => mediaReady('bg'), emptyOk: true },
+    sit: { path: 'media-assets', type: 'situation', menu: 'sit', ready: () => mediaReady('sit'), emptyOk: true },
+    video: { path: 'media-assets', type: 'video', menu: 'video', ready: () => mediaReady('video'), emptyOk: true },
+    prologue: { path: 'prologue', menu: 'prologue', ready: () => $('[data-testid=prologue-editor] input[name=name]') || $('[data-testid=prologue-editor] [contenteditable=true]') },
+    ai: { path: 'ai', menu: 'ai', ready: () => $('main [role=radiogroup]') },
+    direction: { path: 'direction', menu: 'direction', ready: () => $('main [role=radiogroup]') },
     story: { path: 'events', menu: 'story', ready: () => $('main .react-flow__node') },
-    keyword: { path: 'keywords', menu: 'keyword', ready: () => $('main input[name=keyword]') || $('main div.rounded-lg div.cursor-pointer p.typography-body1-2'), emptyOk: true },
-    playerStatus: { path: 'status', type: 'player', menu: 'status', tab: 0, ready: () => $('main input[name=name]'), emptyOk: true },
-    charStatus: { path: 'status', type: 'character', menu: 'status', tab: 1, ready: () => $('main input[name=name]'), emptyOk: true },
-    protagonist: { path: 'protagonists', menu: 'protagonist', ready: () => $('main fieldset'), emptyOk: true },
+    eventPrompt: { path: 'event-prompts', menu: 'eventPrompt', ready: () => $('main .react-flow__node') && promptChips().length },
+    keyword: { path: 'keywords', menu: 'keyword', ready: () => $('[data-testid=keyword-editor] input[name=keyword]'), emptyOk: true },
+    status: { path: 'status', menu: 'status', ready: () => $('[data-testid=status-editor] input[name=name]'), emptyOk: true },
+    protagonist: { path: 'protagonists', menu: 'protagonist', ready: () => $('[data-testid=protagonist-editor] textarea[name=introduction]'), emptyOk: true },
   };
 
   const siteLang = () => document.documentElement.lang || 'ko';
   const where = () => ({ p: (location.pathname.split('/settings/')[1] || '').split('/')[0], t: new URLSearchParams(location.search).get('type') });
-  const pageHead = () => $$('main h1').find(visible);
-  // 미디어 화면은 목록 위 '등록한 ○○ N개' 글자의 숫자와 카드 수가 같아지면 준비된 것(0개는 emptyOk 대기로 처리)
-  function mediaReady() {
-    const n = mediaCards().length;
-    if (!n) return null;
-    return $$('main p.typography-body2-3.text-text-ui-tertiary').some(p => (txt(p).match(/\d+/) || [])[0] === String(n)) ? true : null;
-  }
-  const mediaCards = () => $$('main div[role=presentation] > div.rounded-3xl');
-
-  function menuButtons() { return $$('nav button.cursor-pointer.rounded-xl').filter(visible); }
+  const pageHead = () => $$('main h3').find(visible);
+  const sidebar = () => $('[data-testid=sidebar]');
+  // 메뉴 버튼: 첫 p 글자가 메뉴 이름과 같은 버튼
+  const sideButtons = () => $$('button', sidebar()).filter(visible);
+  const menuLabel = b => txt($('p', b));
   function findMenu(key) {
-    const names = SITE_NAMES[siteLang()] || SITE_NAMES.ko;
-    const btns = menuButtons();
-    const byName = btns.find(b => txt(b) === names[key]);
-    if (byName) return byName;
-    return btns.length === 9 ? btns[NAV_POSITION[key]] : null;
+    const name = site().menu[ROUTES[key] ? ROUTES[key].menu : key] || site().menu[key];
+    return sideButtons().find(b => menuLabel(b) === name) || null;
   }
   async function menuButton(key) {
     let b = findMenu(key);
-    if (!b) {                                   // 묶음이 접혀 있으면 묶음 머리를 눌러 펼친다(화면 이동 없음)
-      const head = $$('nav div.cursor-pointer').find(d => visible(d) && !d.querySelector('button') && txt(d));
-      if (head) { await pause(); clickSafe(head); await waitFor(() => findMenu(key), 3000); b = findMenu(key); }
+    if (!b) {                                   // 묶음(미디어 등)이 접혀 있으면 펼친다(화면 이동 없음). 작품 고르기 단추(제목 글자 p.body2-2)는 건드리지 않는다
+      for (const t of sideButtons().filter(x => x.getAttribute('aria-expanded') === 'false' && $('p.typography-body2-3', x))) {
+        await pause(); clickSafe(t);
+        if (await waitFor(() => findMenu(key), 2000)) break;
+      }
+      b = findMenu(key);
     }
     return b;
   }
+  // 미디어 화면: 카드 수가 왼쪽 메뉴 숫자와 같아지면 준비된 것
+  const mediaCards = () => $$('main div.flex-col.cursor-pointer.rounded-md[role=button]').filter(c => $('p', c));
+  function mediaReady(key) {
+    const b = findMenu(key);
+    const want = b ? Number((txt($('p.typography-body3-4', b)).match(/\d+/) || [])[0]) : NaN;
+    const n = mediaCards().length;
+    if (!n) return null;
+    return Number.isNaN(want) || n === want ? true : null;
+  }
 
-  // 주소의 경로(와 ?type=)가 맞아질 때까지 메뉴·탭을 사람처럼 눌러 이동한다.
+  // 주소의 경로(와 ?type=)가 맞아질 때까지 왼쪽 메뉴를 사람처럼 눌러 이동한다.
   async function goTo(key) {
     const r = ROUTES[key];
-    const onPath = () => where().p === r.path;
-    const onType = () => !r.type || where().t === r.type;
-    if (!(onPath() && onType())) {
-      if (!onPath()) {
-        const b = await menuButton(r.menu);
-        if (!b) throw new Error('메뉴를 못 찾음: ' + r.menu);
-        await pause(); clickSafe(b);
-        if (!await waitFor(onPath)) throw new Error('화면이 바뀌지 않음: ' + r.path);
-      }
-      if (!onType()) {
-        await waitFor(() => $$('main h1.cursor-pointer').filter(visible).length > r.tab);
-        const tab = $$('main h1.cursor-pointer').filter(visible)[r.tab];
-        if (!tab) throw new Error('탭을 못 찾음: ' + key);
-        await pause(); clickSafe(tab);
-        if (!await waitFor(onType)) throw new Error('탭이 바뀌지 않음: ' + key);
-      }
+    const onPage = () => where().p === r.path && (!r.type || where().t === r.type);
+    if (!onPage()) {
+      const b = await menuButton(key);
+      if (!b) throw new Error('메뉴를 못 찾음: ' + key);
+      await pause(); clickSafe(b);
+      if (!await waitFor(onPage)) throw new Error('화면이 바뀌지 않음: ' + key);
     }
     const t0 = Date.now();
     const ok = await waitFor(() => r.ready() || (r.emptyOk && pageHead() && Date.now() - t0 > 4000 ? 'empty' : null));
@@ -354,198 +376,316 @@
   async function safe(path, fn, fallback) {
     try { return await fn(); } catch (e) { if (e instanceof Cancelled) throw e; addFail(path); return fallback; }
   }
+  // 한 화면에 카드가 여러 장 있을 때: el 에서 위로 올라가며, 바로 위가 같은 종류(sel)를 2개 이상 품기 직전까지가 그 카드
+  function cardOf(el, sel, root) {
+    let a = el;
+    while (a.parentElement && a.parentElement !== root && a.parentElement.querySelectorAll(sel).length < 2) a = a.parentElement;
+    return a;
+  }
+  const ownText = el => [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
 
-  // 5-1. 세계관
-  async function readWorld(opt) {
-    const T = X.T, out = { basePrompt: '', endings: [] };
+  // 세계관 (기본 프롬프트)
+  async function readWorld() {
     await goTo('world');
-    const tabs = () => $$('main button > h3').map(h => h.parentElement).filter(visible);
-    if (opt.basePrompt) out.basePrompt = val($('textarea[name=worldPrompt]'));
-    if (opt.endingPrompt && tabs().length >= 2) {
-      await safe([T.ch.world, T.sub.endingPrompt], async () => {
-        await pause(); clickSafe(tabs()[1]);
-        const chips = () => $$('main button.cursor-pointer.rounded-full').filter(b => visible(b) && !b.getAttribute('role') && $('p', b));
-        const area = () => $$('main textarea:not([name])').find(visible);
-        if (!await waitFor(() => chips().length && area())) throw new Error('엔딩 칸 없음');
-        const n = chips().length;
-        for (let i = 0; i < n; i++) {
-          const chip = chips()[i], name = txt(chip);
-          await pause(); clickSafe(chip, true);
-          await settle(() => $('main'));
-          out.endings.push({ name, text: val(area()) });
-        }
-      });
-      await pause(); clickSafe(tabs()[0]);
-    }
-    return out;
+    return { basePrompt: val($('main textarea[name=worldPrompt]')) };
   }
 
-  // 5-2. 캐릭터
-  async function readCharInfo() {
+  // 캐릭터: 오른쪽 편집 칸에 캐릭터 전부가 차례로 그려져 있다(이름 h3 · 프로필 · 이미지 표 · 캐릭터 소개)
+  async function readCharacters(opt) {
     await goTo('charInfo');
-    return $$('main textarea[name=description]').map(ta => {
-      // 카드 레이아웃이 둘: 공개 작품은 h3 글자, 이름 수정 가능한 작품(미공개 캐릭터)은 h3 없이 input[name=name] 값
-      let a = ta.parentElement;
-      while (a && !a.querySelector('h3, input[name=name]')) a = a.parentElement;
-      const h = a && $('h3', a), n = a && $('input[name=name]', a);
-      return { name: h ? txt(h) : n ? val(n) : '', text: ta.value };
+    const ed = $('[data-testid=character-editor]');
+    const out = { info: [], emotions: [], situations: [] };
+    if (!ed) return out;
+    const cards = $$('textarea[name=description]', ed).map(ta => cardOf(ta, 'textarea[name=description]', ed));
+    if (opt.charInfo) out.info = cards.map(card => {
+      const h = $('h3', card), n = $('input[name=name]', card);
+      return {
+        name: h ? txt(h) : val(n),
+        text: val($('textarea[name=description]', card)),
+        intro: val($('textarea:not([name])', card)),
+        // 이미지 위 단추 3개(등장 시점·등장 인원·이미지 방식)에 지금 고른 값이 적혀 있다
+        appear: $$('button[aria-expanded] p.typography-body3-4', card).map(txt).filter(Boolean),
+      };
     });
-  }
-  async function readCharImage() {
-    await goTo('charImage');
-    const out = { emotions: [], situations: [] };
-    // 맨 위 '감정 및 상황 설정' 영역을 펼치면 작품 전체의 감정·상황 이름이 나온다(첫 캐릭터 영역에는 그 캐릭터 것만 보임).
-    const head = $$('main div.cursor-pointer.flex-col').find(d => $('div.rounded-md', d) && !$('h3', d));
-    if (!head) return out;
-    const titles = () => $$('main h3.typography-subtitle-2.text-text-ui-secondary');
-    let opened = false;
-    if (titles().length < 2) {
-      await pause(); clickSafe($('p', head)); opened = true;
-      if (!await waitFor(() => titles().length >= 2)) throw new Error('감정·상황 영역이 펼쳐지지 않음');
+    if (opt.charImage && cards[0]) {
+      // 이미지 표 머리: 열 = 감정, 줄 = 상황. 화면 위 '감정 N/20 · 상황 M/20' 의 N 으로 나눈다
+      const heads = $$('button[aria-expanded] > p.typography-body3-3:not(.text-text-ui-tertiary)', cards[0]).map(txt).filter(Boolean);   // 흐린 글자 = '감정 추가' 단추
+      const counts = $$('main button[aria-expanded] span.typography-body3-4').map(s => Number((txt(s).match(/\d+/) || [])[0])).filter(n => !Number.isNaN(n));
+      const e = counts.length ? counts[0] : heads.length;
+      out.emotions = heads.slice(0, e);
+      out.situations = heads.slice(e);
     }
-    await settle(() => $('main'));
-    const namesOf = h => $$('p.typography-body3-2', h.parentElement.nextElementSibling).map(txt);
-    out.emotions = namesOf(titles()[0]);
-    out.situations = namesOf(titles()[1]);
-    if (opened) { await pause(); clickSafe($('p', head)); }
     return out;
   }
 
-  // 5-3. 미디어 (이름만)
+  // 미디어 (이름만)
   async function readMedia(key) {
     await goTo(key);
-    return mediaCards().map(c => txt($('p', c)));
+    return mediaCards().map(c => txt($(':scope > p', c) || $('p', c)));   // 소리·음악 카드는 안쪽에 재생 시간 p 가 따로 있다
   }
 
-  // 5-4. 프롤로그
-  function readPrologueNow() {
-    const sw = $('main [role=switch]');
-    const ed = $('main [contenteditable=true]');
+  // 글 편집기 → 원문. 이름·미디어 '칩'은 글자 그대로가 원문이다({media::…}·이름_감정::·{user})
+  const textOfEditor = el => el ? [...el.children].map(p => p.textContent).join('\n') : '';
+  // 꾸밈 글(플레이 가이드) → md: 굵게 ** · 기울임 * · 목록 - / 1. · 구분선 ---
+  function mdOfRich(el) {
+    if (!el) return '';
+    const inline = n => {
+      if (n.nodeType === 3) return n.textContent;
+      if (n.nodeType !== 1) return '';
+      const t = [...n.childNodes].map(inline).join(''), tag = n.tagName;
+      if (tag === 'BR') return '\n';
+      if ((tag === 'STRONG' || tag === 'B') && t.trim()) return '**' + t + '**';
+      if ((tag === 'EM' || tag === 'I') && t.trim()) return '*' + t + '*';
+      return t;
+    };
+    const blocks = [];
+    for (const c of el.children) {
+      const tag = c.tagName;
+      if (tag === 'UL' || tag === 'OL') {
+        const start = Number(c.getAttribute('start') || 1);
+        blocks.push($$(':scope > li', c).map((li, i) => (tag === 'OL' ? (start + i) + '. ' : '- ') + inline(li)).join('\n'));
+      } else if (tag === 'HR') blocks.push('---');
+      else blocks.push(inline(c));
+    }
+    return blocks.join('\n\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  // 프롤로그: 왼쪽 목록에서 하나씩 골라 오른쪽 편집 칸을 읽는다
+  const prologueItems = () => $$('[data-testid=prologue-list] button').filter(b => visible(b) && $('p.typography-body2-3', b));
+  function readPrologueNow(isDefault, listName) {
+    const ed = $('[data-testid=prologue-editor]');
+    const nameInput = $('input[name=name]', ed);
+    const scenes = $$('[contenteditable=true]', ed).filter(e => e.getAttribute('role') !== 'textbox' && !e.parentElement.closest('[contenteditable=true]'));
     return {
-      title: $('main input[name=name]') ? val($('main input[name=name]')) : X.T.ch.prologue,   // 프롤로그가 하나뿐이면 화면에 제목 칸이 없다
-      isDefault: !!sw && sw.getAttribute('aria-checked') === 'true',
-      desc: val($('main textarea[name=description]')),
-      scene: ed ? textOfEditor(ed) : '',
-      heroes: $$('main [role=checkbox][aria-checked=true]').map(c => { const nm = $('p.typography-body2-2', c.parentElement); return nm ? txt(nm) : (c.getAttribute('aria-label') || ''); }),
-      choices: [0, 1, 2].map(i => val($(`main [name=choice_${i}]`))),
-      mission: val($('main [name=mission]')),
-      guide: val($('main textarea[name=storyGuide]')),
+      title: nameInput ? val(nameInput) : (listName || X.T.ch.prologue),   // 하나뿐이면 제목 칸이 없어 목록 이름을 쓴다
+      isDefault,
+      desc: val($('textarea[name=description]', ed)),
+      scene: textOfEditor(scenes[0]),
+      secondScene: textOfEditor(scenes[1]),
+      heroes: $$('[role=checkbox][aria-checked=true]', ed).map(c => c.getAttribute('aria-label') || ''),
+      choices: [0, 1, 2].map(i => val($(`[name=choice_${i}]`, ed))),
+      mission: val($('[name=mission]', ed)),
+      guide: val($('textarea[name=storyGuide]', ed)),
+      playGuide: mdOfRich($('[role=textbox][contenteditable=true]', ed)),
     };
   }
   async function readPrologue() {
     const T = X.T;
     await goTo('prologue');
-    const tabsOf = () => $$('main button.rounded-lg.cursor-pointer[type=button]').filter(b => visible(b) && !b.getAttribute('role') && /text-text-ui-(primary|tertiary)/.test((($('p', b)) || {}).className || ''));
-    const n = tabsOf().length, out = [];
-    if (!n) {                                   // 프롤로그가 하나뿐: 탭 줄 없이 연출 화면만 보인다
-      out.push(readPrologueNow());
-      return out;
-    }
+    const n = prologueItems().length, out = [];
+    const nameOf = b => txt($('p.typography-body2-3', b));
+    const isDef = b => !!$('span.typography-text-3', b);     // '대표' 표시
+    if (!n) { out.push(readPrologueNow(false, '')); return out; }
+    const first = nameOf(prologueItems()[0]);
     for (let i = 0; i < n; i++) {
-      const tab = tabsOf()[i], name = txt($('p', tab));
+      const it = prologueItems()[i], name = nameOf(it), def = isDef(it);
       const one = await safe([T.ch.prologue, name], async () => {
-        await pause(); clickSafe(tab, true);
-        await waitFor(() => norm(val($('main input[name=name]'))) === norm(name), 5000);
-        await settle(() => $('main'));
-        return readPrologueNow();
+        const inp = () => $('[data-testid=prologue-editor] input[name=name]');
+        const cur = () => norm(val(inp()));
+        if (n > 1 && cur() !== norm(name)) {
+          await pause(); clickSafe($('p.typography-body2-3', it), true);
+          await waitFor(() => cur() === norm(name), 5000);
+        }
+        await settle(() => $('[data-testid=prologue-editor]'));
+        return readPrologueNow(def, name);
       }, null);
       if (one) out.push(one);
     }
-    if (n > 1) { await pause(); clickSafe(tabsOf()[0], true); }
+    const back = prologueItems().find(b => nameOf(b) === first);
+    if (n > 1 && back) { await pause(); clickSafe($('p.typography-body2-3', back), true); }
     return out;
   }
 
-  // 5-5. 스토리 설계
+  // 에피소드 설정 (AI 설정 · 연출 설정): 고른 단추와 스위치만 적는다
+  function readOptionsNow() {
+    const T = X.T, out = [];
+    for (const g of $$('main [role=radiogroup]')) {
+      const c = $$('[role=radio]', g).find(r => r.getAttribute('aria-checked') === 'true');
+      if (!c) continue;
+      const nm = $('p.typography-body2-2', c);
+      const model = nm && $('p.typography-body3-4', nm.parentElement);   // AI 모델 이름(있을 때만)
+      out.push({ label: g.getAttribute('aria-label') || '', value: txt(nm) + (model && txt(model) ? ` (${txt(model)})` : '') });
+    }
+    for (const s of $$('main [role=switch]')) {
+      const label = s.getAttribute('aria-label') || txt(s.previousElementSibling);
+      out.push({ label, value: s.getAttribute('aria-checked') === 'true' ? T.f.on : T.f.off });
+    }
+    return out;
+  }
+  async function readSettings(opt) {
+    const T = X.T, out = { ai: [], direction: [] };
+    for (const k of ['ai', 'direction']) {
+      if (!opt[k]) continue;
+      await safe([T.ch.settings, T.sub[k]], async () => { await goTo(k); out[k] = readOptionsNow(); });
+    }
+    return out;
+  }
+
+  // 스토리 설계
   const nodeEls = () => $$('main .react-flow__node');
-  const nodeType = el => (String(el.className).match(/react-flow__node-(\w+)/) || [])[1];
-  const nodeName = el => txt($('p.typography-body1-2.text-text-ui-secondary', el));
-  function panelNow(kind) {
-    const a = $('aside');
-    const radios = $$('[role=radio]', a);
-    const manual = radios.length === 2 && radios[1].getAttribute('aria-checked') === 'true';
-    const ed = $('[contenteditable=true]', a);
-    const e = { name: val($('input[name=name]', a)), manual, trigger: val($('input[name=condition]', a)), scene: ed ? textOfEditor(ed) : '' };
-    if (kind === 'main' || kind === 'sub') e.choices = manual ? [0, 1, 2].map(i => val($(`[name=choice_${i}]`, a))) : [];
-    if (kind === 'main') { e.mission = val($('[name=mission]', a)); e.guide = val($('textarea[name=storyGuide]', a)); }
-    if (kind === 'sub') e.guide = val($('textarea[name=subStoryGuide]', a));
-    if (kind === 'sub' || kind === 'subEnding') {
-      const boxes = $$('[role=checkbox]', a);
-      if (boxes.length) {
-        const all = boxes[0].getAttribute('aria-checked') === 'true';
-        e.activeAt = all ? 'all' : boxes.slice(1).filter(c => c.getAttribute('aria-checked') === 'true').map(c => txt($('p', c.parentElement)));
+  const nodeName = el => txt($('span.typography-body3-2', el));
+  const nodeKind = el => { const l = $('span.typography-body3-4', el); return l ? (site().kind[txt(l)] || 'other') : 'main'; };
+  const subButtonOf = el => $$('button.rounded-full', el).find(b => /\d/.test(txt(b)));
+  const popoverOf = el => $('div.flex-col.absolute.rounded-lg', el);
+  const popItems = pop => $$(':scope > button.rounded-md', pop);
+  // 오른쪽 패널: 연출·미디어·캐릭터·세계관 탭 위에 이벤트 이름 칸
+  const tabpanel = () => $$('[role=tabpanel]').find(visible);
+  function panelRoot() {
+    const tl = $$('[role=tablist]').find(visible);
+    let a = tl;
+    while (a && !$$('input', a).some(i => !tabpanel() || !tabpanel().contains(i))) a = a.parentElement;
+    return a;
+  }
+  const panelNameInput = () => { const r = panelRoot(); return r && $$('input', r).find(i => !tabpanel() || !tabpanel().contains(i)); };
+  const panelName = () => norm(val(panelNameInput()));
+  // 이름 칸 옆의 종류 글자(메인·서브·서브 엔딩 …): 이름 칸에서 위로 몇 단계 올라가며 찾는다
+  const panelKind = () => {
+    let a = panelNameInput();
+    for (let i = 0; a && i < 4; i++, a = a.parentElement) {
+      const hit = $$('span', a).map(txt).find(t => site().kind[t]);
+      if (hit) return site().kind[hit];
+    }
+    return '';
+  };
+  // 패널 안을 위에서부터 훑어, 칸 이름(글자) 다음에 나오는 입력칸·편집기·단추를 그 칸에 모은다. '다음 이벤트' 카드 안은 건너뛴다
+  function panelNow() {
+    const tp = tabpanel(), labels = site().panel;
+    const F = {};
+    let cur = null;
+    const FIELD = 'input:not([type=file]),textarea,[role=radio],[role=checkbox]';
+    const visit = el => {
+      for (const c of el.children) {
+        const own = ownText(c);
+        if (own && labels[own] && !(cur === 'next' && labels[own] !== 'activeAt')) cur = labels[own];
+        else if (cur && cur !== 'next') {
+          if (c.getAttribute('contenteditable') === 'true') { (F[cur] = F[cur] || []).push(c); continue; }   // 편집기 안은 내려가지 않는다
+          if (c.matches(FIELD)) (F[cur] = F[cur] || []).push(c);
+        }
+        visit(c);
       }
+    };
+    if (tp) visit(tp);
+    const first = (k, sel) => (F[k] || []).find(e => e.matches(sel));
+    const radios = (F.scene || []).filter(e => e.matches('[role=radio]'));
+    const e = {
+      name: panelName(),
+      kind: panelKind(),
+      manual: radios.length === 2 && radios[1].getAttribute('aria-checked') === 'true',
+      trigger: val(first('trigger', 'input,textarea')),
+      scene: textOfEditor(first('scene', '[contenteditable=true]')),
+      choices: (F.choices || []).filter(x => x.matches('input')).map(val),
+      mission: val(first('mission', 'input,textarea')),
+      guide: (() => { const g = first('guide', '[contenteditable=true],textarea'); return g ? (g.matches('textarea') ? val(g) : textOfEditor(g)) : ''; })(),
+    };
+    const boxes = (F.activeAt || []).filter(x => x.matches('[role=checkbox]'));
+    if (boxes.length) {
+      e.activeAt = boxes[0].getAttribute('aria-checked') === 'true' ? 'all'
+        : boxes.slice(1).filter(c => c.getAttribute('aria-checked') === 'true').map(c => txt($('span.typography-body3-2', c.parentElement) || $('span', c.parentElement)) || txt(c.parentElement));
     }
     return e;
   }
-  async function openPanelAndRead(clickTarget, name, kind) {
+  async function openPanelAndRead(clickTarget, name) {
     await pause(); clickSafe(clickTarget, true);
-    await waitFor(() => norm(val($('aside input[name=name]'))) === norm(name), 6000);
-    await settle(() => $('aside'));
-    return panelNow(kind);
+    if (!await waitFor(() => panelName() === norm(name), 6000)) throw new Error('패널이 열리지 않음');
+    await settle(() => tabpanel());
+    return panelNow();
+  }
+  async function closePopovers() {
+    for (const pop of $$('main .react-flow__node div.flex-col.absolute.rounded-lg').filter(visible)) {
+      const x = $('button[aria-label]', pop);
+      if (x) { await pause(); clickSafe(x); }
+    }
   }
   async function readStory(opt) {
     const T = X.T, out = { main: [], mainEnding: [], sub: [], subEnding: [] };
     await goTo('story');
-    const nodes = nodeEls().map(el => ({ id: el.getAttribute('data-id'), type: nodeType(el), name: nodeName(el), el }));
+    const nodes = nodeEls().map(el => ({ id: el.getAttribute('data-id'), kind: nodeKind(el), name: nodeName(el) }));
+    const nodeById = id => $(`main .react-flow__node[data-id="${id}"]`);
     const nameById = Object.fromEntries(nodes.map(n => [n.id, n.name]));
-    const edges = $$('main g.react-flow__edge').map(g => (g.getAttribute('aria-label') || '').match(/^Edge from (\S+) to (\S+)$/)).filter(Boolean).map(m => ({ from: m[1], to: m[2] }));
-    for (const [key, type] of [['main', 'main'], ['mainEnding', 'main_ending']]) {
+    const edges = $$('main .react-flow__edge').map(g => (g.getAttribute('aria-label') || '').match(/^Edge from (\S+) to (\S+)$/)).filter(Boolean).map(m => ({ from: m[1], to: m[2] }));
+    for (const key of ['main', 'mainEnding']) {
       if (!opt[key]) continue;
-      for (const nd of nodes.filter(n => n.type === type)) {
-        const e = await safe([T.ch.story, T.sub[key], nd.name], () => openPanelAndRead($('p', nd.el), nd.name, key === 'main' ? 'main' : 'mainEnding'), null);
+      for (const nd of nodes.filter(n => n.kind === key)) {
+        const e = await safe([T.ch.story, T.sub[key], nd.name], () => openPanelAndRead($('[role=button]', nodeById(nd.id)), nd.name), null);
         if (e) { e.prev = edges.filter(x => x.to === nd.id).map(x => nameById[x.from]).filter(Boolean); out[key].push(e); }
       }
     }
-    const boxes = () => $$('main div.absolute.flex-col > div.flex-col.rounded-lg');
-    for (const [key, idx] of [['sub', 0], ['subEnding', 1]]) {
-      if (!opt[key]) continue;
-      await safe([T.ch.story, T.sub[key]], async () => {
-        const box = () => boxes()[idx];
-        if (!box()) return;
-        const head = () => $('.cursor-pointer', box());
-        const count = Number(txt($$('p', head()).pop()));
-        if (!count) return;
-        const items = () => $$('div.rounded-xl.cursor-pointer', box());
-        let opened = false;
-        if (!items().length) { await pause(); clickSafe($('p', head())); opened = true; await waitFor(() => items().length, 4000); }
-        const n = items().length;
-        for (let i = 0; i < n; i++) {
-          const it = items()[i], name = txt($('p', it));
-          const e = await safe([T.ch.story, T.sub[key], name], () => openPanelAndRead($('p', it), name, key), null);
-          if (e) out[key].push(e);
-        }
-        if (opened && box() && items().length) { await pause(); clickSafe($('p', head())); }
-      });
+    if (opt.sub || opt.subEnding) {
+      // 서브 이벤트·서브 엔딩은 노드의 '서브 N' 단추를 누르면 나오는 목록에 있다. 이름마다 처음 나온 노드에서 한 번만 연다
+      const where = new Map();
+      for (const nd of nodes) {
+        const el = nodeById(nd.id), b = el && subButtonOf(el);
+        if (!b) continue;
+        await safe([T.ch.story, nd.name], async () => {
+          if (!popoverOf(el)) { await pause(); clickSafe(b); await waitFor(() => popoverOf(nodeById(nd.id)), 3000); }
+          const pop = popoverOf(nodeById(nd.id));
+          if (pop) for (const it of popItems(pop)) { const nm = txt(it); if (nm && !where.has(nm)) where.set(nm, nd.id); }
+          await closePopovers();
+        });
+      }
+      for (const [nm, id] of where) {
+        const e = await safe([T.ch.story, T.sub.sub, nm], async () => {
+          let el = nodeById(id);
+          if (!popoverOf(el)) { await pause(); clickSafe(subButtonOf(el)); await waitFor(() => popoverOf(nodeById(id)), 3000); }
+          const it = popItems(popoverOf(nodeById(id))).find(x => txt(x) === nm);
+          if (!it) throw new Error('서브 목록에 없음');
+          const r = await openPanelAndRead($('span.typography-body3-3', it) || it, nm);
+          await closePopovers();
+          return r;
+        }, null);
+        if (!e) continue;
+        const key = e.kind === 'subEnding' ? 'subEnding' : 'sub';
+        if (opt[key]) out[key].push(e);
+      }
     }
     return out;
   }
 
-  // 5-6. 키워드북
-  async function readKeywords() {
-    const T = X.T;
-    await goTo('keyword');
-    const headers = () => $$('main div.rounded-lg div.cursor-pointer').filter(d => d.querySelector(':scope > button') && (d.querySelector('p.typography-body1-2') || d.querySelector('input[name=keyword]')));
-    const titleOf = h => { const i = $('input[name=keyword]', h); return i ? i.value : txt($('p.typography-body1-2', h)); };
-    const n = headers().length, out = [];
-    for (let i = 0; i < n; i++) {
-      const title = titleOf(headers()[i]);
-      const one = await safe([T.ch.keyword, title], async () => {
-        if (!$('input[name=keyword]', headers()[i])) {
-          await pause(); clickSafe($('p.typography-body1-2', headers()[i]), true);
-          if (!await waitFor(() => $('input[name=keyword]', headers()[i]))) throw new Error('펼쳐지지 않음');
-        }
-        const card = headers()[i].closest('div.rounded-lg');
-        await settle(() => card);
-        return { title: val($('input[name=keyword]', card)), triggers: $$('div.rounded-md > p', card).map(txt), desc: val($('textarea[name=description]', card)) };
+  // 이벤트 프롬프트: '사용할 프롬프트' 단추를 하나씩 눌러 글을 읽고, 지도 노드 아래 적힌 프롬프트 이름을 모은다
+  function promptChips() {
+    return $$('main button').filter(b => visible(b) && !b.closest('.react-flow') && !b.hasAttribute('aria-expanded') && !b.hasAttribute('aria-label') && b.querySelectorAll('p').length === 1 && $('p.typography-body3-2', b));
+  }
+  const promptArea = () => $$('main textarea').find(t => visible(t) && !t.closest('.react-flow'));
+  async function readEventPrompts() {
+    const T = X.T, out = { prompts: [], map: [] };
+    await goTo('eventPrompt');
+    out.map = nodeEls().map(el => {
+      const names = $$('p', el).filter(p => !p.closest('button'));
+      const pick = $('button[aria-expanded] p', el);
+      return { event: txt(names[0]), prompt: txt(pick) };
+    });
+    const chips = promptChips(), n = chips.length;
+    for (let i = 1; i < n; i++) {                  // 0번 = 기본 프롬프트(세계관과 같은 글)
+      const name = txt(promptChips()[i]);
+      const one = await safe([T.ch.eventPrompt, name], async () => {
+        const before = val(promptArea());
+        await pause(); clickSafe($('p', promptChips()[i]), true);
+        await waitFor(() => val(promptArea()) !== before, 4000);
+        await settle(() => promptArea() && promptArea().parentElement);
+        return { name, text: val(promptArea()) };
       }, null);
-      if (one) out.push(one);
+      if (one) out.prompts.push(one);
     }
+    if (n > 1) { await pause(); clickSafe($('p', promptChips()[0]), true); }
     return out;
   }
 
-  // 5-7. 상태값
-  const statusCards = () => $$('main [class~="rounded-[12px]"]').filter(c => $('input[name=name]', c));
-  // 인물별 시작값 줄: 카드 안에서 인물 사진(img.rounded-full)과 이름 글자를 함께 가진 가장 가까운 묶음
+  // 키워드북: 오른쪽에 키워드 카드가 전부 그려져 있다
+  async function readKeywords() {
+    await goTo('keyword');
+    const ed = $('[data-testid=keyword-editor]');
+    if (!ed) return [];
+    return $$('input[name=keyword]', ed).map(inp => {
+      const card = cardOf(inp, 'input[name=keyword]', ed);
+      return {
+        title: inp.value,
+        triggers: $$('button.rounded-full', card).map(b => b.previousElementSibling).filter(p => p && p.tagName === 'P').map(txt),
+        desc: val($('textarea[name=description]', card)),
+      };
+    });
+  }
+
+  // 상태값: 주인공 상태·캐릭터 상태 카드가 한 화면에 전부 있다. 왼쪽 목록의 묶음(주인공·캐릭터)으로 나눈다
   function statusRowOf(inp, card) {
     let a = inp.parentElement;
     while (a && a !== card && !a.querySelector('img.rounded-full')) a = a.parentElement;
@@ -556,46 +696,60 @@
     const idx = radios.findIndex(r => r.getAttribute('aria-checked') === 'true');
     const isTime = !!$('input[name=initialValue]', card);
     const x = { name: val($('input[name=name]', card)), type: isTime ? ['standard', 'free'][idx] : ['number', 'text'][idx], rule: val($('textarea[name=condition]', card)) };
-    const loose = $$('input:not([name]):not([type])', card);
+    const loose = $$('input:not([name]):not([type=file]):not([type=checkbox])', card);
     if (x.type === 'number') {
       x.unit = val($('input[name=unit]', card));
       x.range = loose.filter(i => !statusRowOf(i, card)).slice(0, 2).map(i => i.value);   // 범위: 최소·최대
     }
-    if (!withInitials) x.initial = val($('input[name=initialValue]', card) || $('textarea[placeholder]:not([name])', card));
+    if (!withInitials) x.initial = val($('input[name=initialValue]', card) || $('textarea:not([name])', card));
     else x.initials = loose.map(inp => ({ inp, row: statusRowOf(inp, card) })).filter(r => r.row).map(r => ({ who: txt($('p', r.row)), value: r.inp.value }));
     return x;
   }
   async function readStatus(opt) {
     const out = { pinned: [], player: [], char: [] };
-    if (opt.pinned || opt.playerStatus) {
-      await goTo('playerStatus');
-      if (opt.pinned) out.pinned = $$('main [class~="rounded-[4px]"] p.typography-body1-3').map(txt);
-      if (opt.playerStatus) out.player = statusCards().map(c => statusCardNow(c, false));
+    await goTo('status');
+    if (opt.pinned) {
+      out.pinned = $$('main div.cursor-grab[role=button]').map(h => $('p.typography-body3-3', h.parentElement)).filter(Boolean).map(txt);   // 끌기 손잡이 옆 묶음에 이름
     }
-    if (opt.charStatus) {
-      await goTo('charStatus');
-      out.char = statusCards().map(c => statusCardNow(c, true));
+    // 목록: 묶음 머리(p.body3-3) 다음에 이름(p.body2-3)들
+    const groups = [];
+    const list = $('[data-testid=status-list]');
+    if (list) for (const p of $$('p', list)) {
+      if (p.matches('.typography-body3-3')) groups.push([]);
+      else if (p.matches('.typography-body2-3') && groups.length) groups[groups.length - 1].push(txt(p));
     }
+    const ed = $('[data-testid=status-editor]');
+    const cards = ed ? $$('input[name=name]', ed).map(i => cardOf(i, 'input[name=name]', ed)) : [];
+    const P = groups[0] || [], C = groups[1] || [];
+    cards.forEach((c, i) => {
+      const nm = val($('input[name=name]', c));
+      // 이름으로 묶음을 정하고, 두 묶음에 같은 이름이 있으면 순서(주인공 상태 먼저)로 정한다
+      const isChar = C.includes(nm) && !P.includes(nm) ? true : P.includes(nm) && !C.includes(nm) ? false : i >= P.length;
+      if (isChar) { if (opt.charStatus) out.char.push(statusCardNow(c, true)); }
+      else if (opt.playerStatus) out.player.push(statusCardNow(c, false));
+    });
     return out;
   }
 
-  // 5-8. 주인공
+  // 주인공: 오른쪽 편집 칸에 주인공 카드가 전부 차례로 그려져 있다(카드 이름 h3 · 이름 방식 · 성별 · 소개 · 특징)
   async function readProtagonists() {
     const f = X.T.f;
     await goTo('protagonist');
-    return $$('main fieldset').map(fs => {
-      const card = fs.closest('div.rounded-xl') || fs.parentElement;
-      const radios = $$('[role=radio]', fs);
-      const direct = radios.length > 1 && radios[1].getAttribute('aria-checked') === 'true';
-      const genders = $$('[role=group] button[aria-pressed]', fs);
-      const gi = genders.findIndex(b => b.getAttribute('aria-pressed') === 'true');
+    const ed = $('[data-testid=protagonist-editor]');
+    if (!ed) return [];
+    return $$('textarea[name=introduction]', ed).map(ta => {
+      const card = cardOf(ta, 'textarea[name=introduction]', ed);
+      const groups = $$('[role=group]', card);
+      const pressed = g => g ? $$('[role=radio]', g).findIndex(r => r.getAttribute('aria-checked') === 'true') : -1;
+      const direct = pressed(groups[0]) === 1;
+      const gi = pressed(groups[1]);
       return {
-        name: txt($('p', card)),
+        name: txt($('h3', card)),
         short: [
-          { label: f.heroName, value: direct ? val($('input[name=name]', fs)) : f.useUserName },
+          { label: f.heroName, value: direct ? val($('input[name=name]', card)) : f.useUserName },
           { label: f.gender, value: gi < 0 ? '' : [f.male, f.female, f.noGender][gi] },
         ],
-        long: [{ label: f.heroIntro, value: val($('textarea[name=introduction]', fs)) }, { label: f.heroTraits, value: val($('textarea[name=description]', fs)) }],
+        long: [{ label: f.heroIntro, value: val(ta) }, { label: f.heroTraits, value: val($('textarea[name=description]', card)) }],
       };
     });
   }
@@ -741,23 +895,22 @@
     const cfg = loadSettings(), T = texts(); X.T = T;
     const startKey = routeKeyOfUrl();
     const steps = CONFIG.sections.filter(([ch]) => chapterOn(cfg, ch));
-    const D = { title: txt($('nav p.typography-body1-2.text-text-ui-primary')) };
+    const D = { title: txt($('[data-testid=sidebar] p.typography-body2-2')) };
     let cancelled = false;
     try {
       for (let i = 0; i < steps.length; i++) {
         const [ch] = steps[i], o = cfg.sections[ch].items;
         ui.progress(T.ui.reading.replace('{name}', T.ch[ch]).replace('{i}', i + 1).replace('{n}', steps.length), true);
         await safe([T.ch[ch]], async () => {
-          if (ch === 'world') D.world = await readWorld(o);
-          else if (ch === 'character') {
-            D.character = { info: [], emotions: [], situations: [] };
-            if (o.charInfo) D.character.info = await readCharInfo();
-            if (o.charImage) Object.assign(D.character, await readCharImage());
-          } else if (ch === 'media') {
+          if (ch === 'world') D.world = await readWorld();
+          else if (ch === 'character') D.character = await readCharacters(o);
+          else if (ch === 'media') {
             D.media = { bg: [], sit: [], video: [] };
-            for (const k of ['bg', 'sit', 'video']) if (o[k]) D.media[k] = await readMedia(k);
+            for (const k of ['bg', 'sit', 'video']) if (o[k]) D.media[k] = await safe([T.ch.media, T.sub[k]], () => readMedia(k), []);
           } else if (ch === 'prologue') D.prologue = await readPrologue();
+          else if (ch === 'settings') D.settings = await readSettings(o);
           else if (ch === 'story') D.story = await readStory(o);
+          else if (ch === 'eventPrompt') D.eventPrompt = await readEventPrompts();
           else if (ch === 'keyword') D.keyword = await readKeywords();
           else if (ch === 'status') D.status = await readStatus(o);
           else if (ch === 'protagonist') D.protagonist = await readProtagonists();
